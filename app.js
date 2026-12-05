@@ -1,12 +1,13 @@
 // Salem and Hakeem Kids Stories - Pi app (sandbox flag: set true only while testing in Sandbox)
 const SANDBOX = true;
-Pi.init({version:"2.0", sandbox:SANDBOX});
+const hasPi=typeof Pi!=="undefined";try{if(hasPi)Pi.init({version:"2.0", sandbox:SANDBOX});}catch(e){}
 const $=s=>document.querySelector(s), main=$("#main");
 let user=null, eps=[], prog=JSON.parse(localStorage.getItem("prog")||"{}");
 const save=()=>localStorage.setItem("prog",JSON.stringify(prog)); // progress stays on device, no personal data collected
 async function login(){
-  try{const a=await Pi.authenticate(["username","payments"],p=>{});user=a.user;$("#user").textContent="👤 "+user.username;}
-  catch(e){main.innerHTML="<p>سجّل الدخول من Pi Browser لو سمحت.</p>";throw e;}
+  if(!hasPi)return;
+  try{const a=await Promise.race([Pi.authenticate(["username","payments"],p=>{}),new Promise((_,r)=>setTimeout(r,8000))]);user=a.user;$("#user").textContent="👤 "+user.username;}
+  catch(e){}
 }
 function home(){
   main.innerHTML="<h2>الحلقات</h2>"+eps.map(e=>`<div class="card" onclick="ep(${e.id})"><img src="${e.thumb}"><div><b>${e.title}</b><br>${e.sub}${prog[e.id]!=null?"<br>⭐ "+prog[e.id]+"/"+e.quiz.length:""}</div></div>`).join("")+
@@ -26,8 +27,8 @@ window.game=id=>{const em=["🦉","👦","🕌","📖"];let d=[...em,...em].sort
     if(open.length==2){const[a,b]=open;if(d[a]==d[b]){$("#t"+a).disabled=$("#t"+b).disabled=true;open=[];if(++done==4)setTimeout(()=>alert("برافو! 🎉"),200);}
     else setTimeout(()=>{open.forEach(j=>$("#t"+j).textContent="❓");open=[]},700);}});};
 // Pi payment: server approves and completes (see functions/api)
-window.support=()=>{Pi.createPayment({amount:1,memo:"Support Salem and Hakeem app",metadata:{kind:"support"}},{
+window.support=()=>{if(!hasPi||!user){alert("افتح التطبيق من Pi Browser لدعم التطبيق");return;}Pi.createPayment({amount:1,memo:"Support Salem and Hakeem app",metadata:{kind:"support"}},{
   onReadyForServerApproval:id=>fetch("/api/approve",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({paymentId:id})}),
   onReadyForServerCompletion:(id,tx)=>fetch("/api/complete",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({paymentId:id,txid:tx})}).then(()=>alert("شكراً لدعمك 💛")),
   onCancel:()=>{},onError:e=>alert("حدث خطأ")});};
-(async()=>{eps=await (await fetch("episodes.json")).json();await login();home();})();
+(async()=>{try{eps=await (await fetch("episodes.json")).json();}catch(e){main.innerHTML="<p>تعذر تحميل الحلقات</p>";return;}home();login();})();
