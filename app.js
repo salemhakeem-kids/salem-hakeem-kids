@@ -1,5 +1,5 @@
 // Salem and Hakeem Kids Stories - Pi app (sandbox flag: set true only while testing in Sandbox)
-const SANDBOX = true;
+const SANDBOX = false;
 const hasPi=typeof Pi!=="undefined";try{if(hasPi)Pi.init({version:"2.0", sandbox:SANDBOX});}catch(e){}
 const $=s=>document.querySelector(s), main=$("#main");
 let user=null, eps=[], prog=JSON.parse(localStorage.getItem("prog")||"{}");
