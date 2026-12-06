@@ -6,12 +6,12 @@ let user=null, eps=[], prog=JSON.parse(localStorage.getItem("prog")||"{}");
 const save=()=>localStorage.setItem("prog",JSON.stringify(prog)); // progress stays on device, no personal data collected
 async function login(){
   if(!hasPi)return;
-  try{const a=await Promise.race([Pi.authenticate(["username","payments"],p=>{}),new Promise((_,r)=>setTimeout(r,8000))]);user=a.user;$("#user").textContent="👤 "+user.username;}
+  try{const a=await Promise.race([Pi.authenticate(["username"],p=>{}),new Promise((_,r)=>setTimeout(r,8000))]);user=a.user;$("#user").textContent="👤 "+user.username;}
   catch(e){}
 }
 function home(){
   main.innerHTML="<h2>الحلقات</h2>"+eps.map(e=>`<div class="card" onclick="ep(${e.id})"><img src="${e.thumb}"><div><b>${e.title}</b><br>${e.sub}${prog[e.id]!=null?"<br>⭐ "+prog[e.id]+"/"+e.quiz.length:""}</div></div>`).join("")+
-  `<h2>ركن الأهل</h2><button onclick="support()">دعم التطبيق بـ 1 Pi</button>`;
+  `<h2>ركن الأهل</h2><p>شكراً لأنكم تشاهدون معنا 💛</p>`;
 }
 window.ep=id=>{const e=eps.find(x=>x.id==id);
   main.innerHTML=`<button onclick="home()">⬅ رجوع</button><h2>${e.title}</h2><video src="${e.video}" controls playsinline></video><button onclick="quiz(${id},0,0)">ابدأ الأسئلة</button><button onclick="game(${id})">العب لعبة الذاكرة</button>`};
